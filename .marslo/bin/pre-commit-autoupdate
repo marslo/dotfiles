@@ -96,10 +96,12 @@ function pinHttps() {
 }
 
 # fetch the latest release tag of a GitHub repo into LATEST[repo] ( once per run )
+# API token: $GITHUB_TOKEN, else `gh auth token` ( resolved once, kept in this script only ); none → unauthenticated ( 60 requests/hour per IP, 403 once used up )
 function latestTag() {
   local repo="${1}"
   test -v "LATEST[${repo}]" && return 0
-  LATEST[${repo}]="$( curl -fsSL ${GITHUB_TOKEN:+-H "Authorization: token ${GITHUB_TOKEN}"} "https://api.github.com/repos/${repo}/releases/latest" | jq -r '.tag_name // empty' )" || true
+  test -v API_TOKEN || API_TOKEN="${GITHUB_TOKEN:-$( command -v gh >/dev/null && gh auth token 2>/dev/null || true )}"
+  LATEST[${repo}]="$( curl -fsSL ${API_TOKEN:+-H "Authorization: token ${API_TOKEN}"} "https://api.github.com/repos/${repo}/releases/latest" | jq -r '.tag_name // empty' )" || true
 }
 
 # print the highest of the stdin versions; a prerelease sorts before its release ( `-` / a / b / rc / dev → `~` for sort -V )

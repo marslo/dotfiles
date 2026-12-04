@@ -193,7 +193,8 @@
   "coc.source.dictionary.priority": 1,
   "coc.source.dictionary.filetypes": [ "markdown", "text", "gitcommit" ],
   "json.schemaDownload.trustedDomains": {
-    "https://www.schemastore.org": true
+    "https://www.schemastore.org": true,
+    "https://biomejs.dev": true
   }
   // "workspace.ignoredFolders": [ "**/.git/**" ]
 }

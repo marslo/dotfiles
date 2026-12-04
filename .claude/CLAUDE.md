@@ -25,6 +25,8 @@ Machine-wide rules for every project (the Claude Code analog of `~/.cursor/rules
 
 - If not explicitly asked to commit, !!NEVER!! run git commit for any message. Provide the message if necessary, but unless explicitly instructed, you must absolutely not run git commit!
 - 如果没有明确的让你提交, !!切勿!! git commit 任何 message. 如果有必要提供就行, 除非我显式的让你提交, 否则一律不得 git commit!
+- !!NEVER!! switch the branch ( `git checkout <branch>` / `git switch` / `gh pr checkout` / … ). If a switch seems necessary, ASK first ( via `AskUserQuestion` ) and wait — see `rules/git.md`.
+- !!切勿!! 切换 branch. 如果确有必要, 必须先询问并等待我同意 —— 见 `rules/git.md`.
 
 # 1. base-rule (always applied)
 
@@ -153,3 +155,5 @@ My git rewrites remote URLs via `url.<base>.insteadOf` into SSH host aliases ( e
 @rules/groovy-style.md
 @rules/groovy-implicit-return.md
 @rules/markdown-style.md
+@rules/css-style.md
+@rules/git.md

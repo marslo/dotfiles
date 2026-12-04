@@ -4,7 +4,7 @@
 #   FileName : imarslo
 #     Author : marslo
 #    Created : 2017-10-30 19:07:45
-# LastChange : 2026-09-16 10:46:58
+# LastChange : 2026-12-03 22:28:14
 # =============================================================================
 
 MY_WORKSPACE="${HOME}/iMarslo"
@@ -76,4 +76,4 @@ if isWSL; then
   alias vscode='/mnt/c/Users/marslo/AppData/Local/Programs/Microsoft\ VS\ Code/Code.exe'
 fi
 
-# vim:tabstop=2:softtabstop=2:shiftwidth=2:expandtab:filetype=sh
+# vim:tabstop=2:softtabstop=2:shiftwidth=2:expandtab:filetype=sh:

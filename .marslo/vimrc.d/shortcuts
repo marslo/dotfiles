@@ -3,7 +3,7 @@
 "        Author : marslo
 "       Created : 2010-10
 "       Version : 2.0.1
-"    LastChange : 2026-09-09 17:01:23
+"    LastChange : 2026-11-30 16:49:30
 " =============================================================================
 
 " /**************************************************************
@@ -144,18 +144,32 @@ inoremap <leader>fn  <C-R>=expand("%:t:r")<CR>
 inoremap <leader>fe  <C-R>=expand("%:t")<CR>
 inoremap <leader>w   <C-O>:w<CR>
 
-nnoremap <leader>zil :g/^/ s//\=line('.').' '/<CR>                  " [i]nsert [l]ine number
-nnoremap <leader>zcm :%s/<C-v><CR>/\r/g<CR>                         " [c]onvert [m] <^M> to new line
-nnoremap <leader>zdm :%s/<C-v><CR>//ge<CR>                          " [d]elete [m] <^M>
-nnoremap <leader>zdb :%s/\s\+$//<CR>                                " [d]elete [b]lank <trailing> space
-nnoremap <leader>zd2 :%s/​//g<CR>                              " [d]elete <200b>
-nnoremap <leader>zdd :%s/ / /g<CR>                                  " [d]elete [d]ot -   0xAO
-nnoremap <leader>zds :%s/^<span.*span>//g<CR>                       " [d]elete [s]pan tag
-nnoremap <leader>zdi :%s/^\s\+//<CR>                                " [d]elete [i]ndent spaces
-nnoremap <leader>zid i•<ESC>                                        " [i]nsert [d]ot <•> - 0x2022
-nnoremap <leader>fhl :%s/></>\r</g<CR>                              " [f]ormat [h]tm[l]
-nnoremap <leader>zhl :%s/></>\r</g<CR>                              " [f]ormat [h]tm[l]
-nnoremap <leader>zbl :g/^\s*$/d<CR>                                 " [d]elete [b]lank [l]ine
+" [i]nsert [l]ine number
+nnoremap <leader>zil :g/^/ s//\=line('.').' '/<CR>:nohlsearch<CR>
+" [i]nsert [i]ndex number
+xnoremap <leader>zii :<C-u>'<,'>s/^/\=(line('.') - line("'<") + 1) . '. '/<CR>:nohlsearch<CR>
+" [c]onvert [m] <^M> to new line
+nnoremap <leader>zcm :%s/<C-v><CR>/\r/g<CR>
+" [d]elete [m] <^M>
+nnoremap <leader>zdm :%s/<C-v><CR>//ge<CR>
+" [d]elete [b]lank <trailing> space
+nnoremap <leader>zdb :%s/\s\+$//<CR>
+" [d]elete <200b>
+nnoremap <leader>zd2 :%s/​//g<CR>
+" [d]elete [d]ot -   0xAO
+nnoremap <leader>zdd :%s/ / /g<CR>
+" [d]elete [s]pan tag
+nnoremap <leader>zds :%s/^<span.*span>//g<CR>
+" [d]elete [i]ndent spaces
+nnoremap <leader>zdi :%s/^\s\+//<CR>
+" [i]nsert [d]ot <•> - 0x2022
+nnoremap <leader>zid i•<ESC>
+" [f]ormat [h]tm[l]
+nnoremap <leader>fhl :%s/></>\r</g<CR>
+" [f]ormat [h]tm[l]
+nnoremap <leader>zhl :%s/></>\r</g<CR>
+" [d]elete [b]lank [l]ine
+nnoremap <leader>zbl :g/^\s*$/d<CR>
 " count expr
 nnoremap <leader>cr  0yt=A<C-r>=<C-r>"<CR><Esc>
 " count expr

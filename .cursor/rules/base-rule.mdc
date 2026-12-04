@@ -21,12 +21,14 @@ alwaysApply: true
 
 - If not explicitly asked to commit, !!NEVER!! run git commit for any message. Provide the message if necessary, but unless explicitly instructed, you must absolutely not run git commit!
 - 如果没有明确的让你提交, !!切勿!! git commit 任何 message. 如果有必要提供就行, 除非我显式的让你提交, 否则一律不得 git commit!
+- **Git write operations are MINE to run. !!NEVER!! execute them on your own — in any repo, in any mode, and not even "to finish the job" I asked for.** This covers every command that changes the index, refs, history, config, remotes, or creates a commit as a side effect: `add` / `rm` / `mv` / `restore` / `checkout` / `switch` / `reset` / `revert` / `rebase` ( including `--continue` / `--skip` / `--abort` ) / `merge` / `cherry-pick` / `stash` / `commit` / `tag` / `push` / `pull` / `fetch` / `am` / `clean` / `submodule add|update` / `worktree` / `config` ( set ) / branch create|delete|rename. Print the exact command lines ( one per `bash` block, path-scoped ) and let me run them. When I say "resolve the conflict" you edit the conflicted files **only** — never stage, skip, continue, abort, or reset. Details: § 1 item 10.
+- 任何会改动 git 状态的操作 ( 见上面的清单, 包括 `rebase --continue` / `--skip` / `--abort` ), 一律由我自己执行, !!严禁!! 自行执行 —— 任何 repo, 任何模式, 即使是 "为了把你交代的事做完" 也不行. 你只提供命令行. 我让你 "解决冲突" 时, 只改冲突文件的内容 ( 按我的指示去掉冲突标记 ), 不得 add / skip / continue / abort / reset.
 
 # 1. base-rule (always applied)
 
 1. Before editing any script, read the original file first with the Read tool.
 2. When running in a sandbox environment, prepend `/opt/homebrew/bin` to your PATH: `export PATH="/opt/homebrew/bin:$PATH"`.
-3. Only run `git commit` when I explicitly say "commit"; never push on your own.
+3. Only run `git commit` when I explicitly say "commit"; never push on your own. This is the minimum — **every** git write operation is covered by the CRITICAL RULE in § 0 and item 10 below.
 4. After substantive changes, run lint checks on the files you edited.
 5. Reply/Chat language — chat answers only: if I ask in Chinese, reply in Simplified Chinese; otherwise reply in English. (code comments are always English — see § 2.)
 6. Any `pip`/`pipx` install/uninstall action — `python3 -m pip install/uninstall`, `python -m pip install/uninstall`, bare `pip install/uninstall`, or `pipx install/uninstall` — is **allowed after the user approves**; it is not blanket-forbidden.
@@ -38,6 +40,14 @@ alwaysApply: true
    - no create / modify / delete / move / rename / chmod / chown / write-redirect on a mounted path, unless I explicitly ask for it in that request.
    - an explicit request covers only the named path and action; it does not extend to other mounts or later requests.
 9. Node — the default `node` is Homebrew's: `/opt/homebrew/bin/node` ( same binary as `/opt/homebrew/opt/node/bin/node` ). Invoke node / `npm` / `npx` by that full path or with `/opt/homebrew/bin` first in `PATH`; never report a node version from another install ( nvm, volta, pre-commit `node_env-*`, … ) as the system node.
+10. Git write operations — I run them, you only print them ( full scope of the CRITICAL RULE in § 0 ).
+    - **write ops** ( never execute ): the list in § 0. A command that creates commits as a side effect ( `rebase --continue`, `cherry-pick`, `merge`, `pull`, `revert`, `am`, `stash pop` ) counts exactly like `git commit`.
+    - **read-only ops** ( run freely, no asking; keep `--no-pager` / `--no-ext-diff` per § 3.3–3.4 ): `status`, `log`, `reflog`, `show`, `diff`, `ls-files`, `ls-tree`, `cat-file`, `rev-parse`, `blame`, `branch -a` / `tag -l` ( listing ), `config --get*`, `remote -v`, `merge-base`, `describe`, `shortlog`, `grep`, `fetch --dry-run`, `submodule status`.
+    - default: print the exact command lines ( one per `bash` block, scoped to exact paths — never a bare `git restore .` / `git add -A` ) and stop.
+    - an explicit request ( e.g. "run `git add app/app.js`" ) covers only that named command; it does not extend to the next step ( e.g. `--continue` ), later requests, or other repos.
+    - "resolve the conflict" ( merge / rebase / cherry-pick / stash pop ) = edit the conflicted files only: apply my instruction ( e.g. "keep HEAD" ), remove the markers, report what changed. never stage, skip, continue, abort, or reset — print those commands for me. while a rebase / merge / cherry-pick is in progress, read-only git only.
+    - never use sandbox / permission escalation ( `required_permissions: all` / `full_network` ) to push a git write through a failure ( gpg signing, hooks, index lock, … ) — a blocked git write is a stop signal: report it, don't bypass it.
+    - unsure whether a git command writes → treat it as a write and ask via `AskQuestion` ( exact command shown ); approval is per-command.
 
 # 2. Code comments
 

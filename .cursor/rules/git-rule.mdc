@@ -1,0 +1,57 @@
+---
+description: Git rules for marslo — git write operations are the user's to run; read-only git is free; pager / external-diff bypass; raw remote URL
+alwaysApply: true
+---
+
+# Git Rules
+
+> [!NOTE]
+> Standalone copy of the git-related rules in `base-rule.mdc` ( § 0 CRITICAL RULE, § 1 items 3 and 10, § 3.3–3.5 ). `base-rule.mdc` is not modified by this file; keep the two in sync.
+
+# 0. CRITICAL RULE — git write operations ( highest priority )
+
+- If not explicitly asked to commit, !!NEVER!! run git commit for any message. Provide the message if necessary, but unless explicitly instructed, you must absolutely not run git commit!
+- 如果没有明确的让你提交, !!切勿!! git commit 任何 message. 如果有必要提供就行, 除非我显式的让你提交, 否则一律不得 git commit!
+- **Git write operations are MINE to run. !!NEVER!! execute them on your own — in any repo, in any mode, and not even "to finish the job" I asked for.** This covers every command that changes the index, refs, history, config, remotes, or creates a commit as a side effect: `add` / `rm` / `mv` / `restore` / `checkout` / `switch` / `reset` / `revert` / `rebase` ( including `--continue` / `--skip` / `--abort` ) / `merge` / `cherry-pick` / `stash` / `commit` / `tag` / `push` / `pull` / `fetch` / `am` / `clean` / `submodule add|update` / `worktree` / `config` ( set ) / branch create|delete|rename. Print the exact command lines ( one per `bash` block, path-scoped ) and let me run them. When I say "resolve the conflict" you edit the conflicted files **only** — never stage, skip, continue, abort, or reset. Details: § 1.
+- 任何会改动 git 状态的操作 ( 见上面的清单, 包括 `rebase --continue` / `--skip` / `--abort` ), 一律由我自己执行, !!严禁!! 自行执行 —— 任何 repo, 任何模式, 即使是 "为了把你交代的事做完" 也不行. 你只提供命令行. 我让你 "解决冲突" 时, 只改冲突文件的内容 ( 按我的指示去掉冲突标记 ), 不得 add / skip / continue / abort / reset.
+
+# 1. Git write operations — details
+
+1. Only run `git commit` when I explicitly say "commit"; never push on your own. This is the minimum — **every** git write operation is covered by § 0 and the items below.
+2. Git write operations — I run them, you only print them ( full scope of the CRITICAL RULE in § 0 ).
+    - **write ops** ( never execute ): the list in § 0. A command that creates commits as a side effect ( `rebase --continue`, `cherry-pick`, `merge`, `pull`, `revert`, `am`, `stash pop` ) counts exactly like `git commit`.
+    - **read-only ops** ( run freely, no asking; keep `--no-pager` / `--no-ext-diff` per § 2–3 ): `status`, `log`, `reflog`, `show`, `diff`, `ls-files`, `ls-tree`, `cat-file`, `rev-parse`, `blame`, `branch -a` / `tag -l` ( listing ), `config --get*`, `remote -v`, `merge-base`, `describe`, `shortlog`, `grep`, `fetch --dry-run`, `submodule status`.
+    - default: print the exact command lines ( one per `bash` block, scoped to exact paths — never a bare `git restore .` / `git add -A` ) and stop.
+    - an explicit request ( e.g. "run `git add app/app.js`" ) covers only that named command; it does not extend to the next step ( e.g. `--continue` ), later requests, or other repos.
+    - "resolve the conflict" ( merge / rebase / cherry-pick / stash pop ) = edit the conflicted files only: apply my instruction ( e.g. "keep HEAD" ), remove the markers, report what changed. never stage, skip, continue, abort, or reset — print those commands for me. while a rebase / merge / cherry-pick is in progress, read-only git only.
+    - never use sandbox / permission escalation ( `required_permissions: all` / `full_network` ) to push a git write through a failure ( gpg signing, hooks, index lock, … ) — a blocked git write is a stop signal: report it, don't bypass it.
+    - unsure whether a git command writes → treat it as a write and ask via `AskQuestion` ( exact command shown ); approval is per-command.
+
+# 2. Git - always bypass the external diff tool
+
+My git is configured with an external/pager diff tool (e.g. difftastic / delta via `diff.external` or `[pager] diff`). Any command that emits a diff MUST be run with `--no-pager` and `--no-ext-diff` so the output is a clean, parseable unified diff:
+
+- `git diff` → `git --no-pager diff --no-ext-diff`
+- `git show` → `git --no-pager show --no-ext-diff --no-color`
+- `git log -p` → `git --no-pager log -p --no-ext-diff -1 --no-color`
+
+Add `--no-color` as well when the result will be parsed further.
+
+# 3. Git grep / `--name-only` — bypass the pager too
+
+Same principle as § 2, for commands that emit **bare filenames**. On a TTY they run through `[pager] grep` / `[pager] diff` (delta); delta parses them as grep output and rewrites the **first `-` in a path into `:`** (it reads `-` as grep's context-line separator), so `release-scripts/...` prints as `release:scripts/...`. Bypass the pager whenever the output is a filename list or gets parsed:
+
+- `git grep ...`             → `git --no-pager grep ...`
+- `git diff --name-only ...` → `git --no-pager diff --name-only ...`
+- list conflict files        → `git --no-pager ls-files -u | cut -f2 | sort -u`
+
+one-time global opt-out for grep: `git config --global pager.grep false`.
+
+# 4. Git remote URL — read the raw value, not the `insteadOf`-rewritten one
+
+My git rewrites remote URLs via `url.<base>.insteadOf` into SSH host aliases ( e.g. `git@github.com:Marvell-Lab/…` → `git@ghe-marslo.com:Marvell-Lab/…` ); those aliases are **not** real hosts — all resolve to `github.com` ( see memory `git-ssh-host-aliases` ). To get the real host / `owner/repo` ( for `gh`, the GitHub API, curl ), read the stored URL from config:
+
+- `git config --get-regexp '^remote\..*\.url$'` → all remotes, raw stored URL ( before `insteadOf` )
+- `git config --get remote.origin.url`         → one remote, raw
+
+`git remote get-url` / `git remote -v` / `git ls-remote --get-url` return the **rewritten** ( alias ) URL — never pass that host to `gh --hostname` or HTTPS.
