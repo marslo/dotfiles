@@ -1,9 +1,9 @@
 " =============================================================================
 "      FileName : .vimrc
-"        Author : marslo.jiao@gmail.com
+"        Author : marslo
 "       Created : 2010-10
 "       Version : 2.0.2
-"    LastChange : 2026-04-03 19:01:07
+"    LastChange : 2026-12-14 21:15:19
 " =============================================================================
 
 runtime macros/matchit.vim
@@ -54,6 +54,11 @@ if IsMac() && executable('brew')
 endif
 
 if has( 'nvim' ) | let g:loaded_perl_provider = 0 | endif
+" ruby provider: neovim-ruby-host from the active ruby's gem bindir ( follows ruby upgrades, like python3_host_prog )
+if has( 'nvim' ) && executable( 'ruby' )
+  let s:rubyHost = trim( system( 'ruby -e "print Gem.bindir" 2>/dev/null' ) ) . '/neovim-ruby-host'
+  if v:shell_error == 0 && executable( s:rubyHost ) | let g:ruby_host_prog = s:rubyHost | endif
+endif
 if has( 'nvim' )
   " set shada=%,<800,'100,/50,:100,h,f0
   set viminfo=%,<800,'30,/50,:100,h,f0,n~/.vim/cache/.nviminfo

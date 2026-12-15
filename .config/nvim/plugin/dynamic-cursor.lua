@@ -15,6 +15,14 @@ local GC_BLK = string.gsub(GC_HOR, "n:hor%d+", "n:block")
 
 local current_state = "hor"
 
+-- treesitter captures at a 0-based ( row, col ); vim.treesitter.get_captures ( nvim 0.13+ ) replaces the deprecated get_captures_at_pos
+local function captures_at( buf, row, col )
+  if vim.treesitter.get_captures then
+    return vim.treesitter.get_captures( buf, { row, col } )
+  end
+  return vim.treesitter.get_captures_at_pos( buf, row, col )
+end
+
 local function set_cursor(state)
   if state == "blk" and current_state ~= "blk" then
     vim.opt.guicursor = GC_BLK
@@ -55,7 +63,7 @@ local function check_underline_at_cursor()
 
   -- check Treesitter syntax highlights as a fallback
   if not is_underlined and pcall(require, "vim.treesitter") then
-    local captures = vim.treesitter.get_captures_at_pos(0, row - 1, col)
+    local captures = captures_at(0, row - 1, col)
     for _, ts_cap in ipairs(captures) do
 
       if ts_cap and ts_cap.capture then
@@ -128,7 +136,7 @@ vim.api.nvim_create_user_command('DebugCursor', function()
     end
   end
   print("=== ts captures ===")
-  local captures = vim.treesitter.get_captures_at_pos(0, row-1, col)
+  local captures = captures_at(0, row-1, col)
   for _, c in ipairs(captures) do
     local hl_base      = vim.api.nvim_get_hl(0, {name = "@" .. c.capture,                       link = true})
     local hl_base_raw  = vim.api.nvim_get_hl(0, {name = "@" .. c.capture,                       link = false})

@@ -3,7 +3,7 @@
 "        Author : marslo
 "       Created : 2010-10
 "       Version : 2.0.2
-"    LastChange : 2026-11-05 18:45:38
+"    LastChange : 2026-12-14 21:14:53
 " =============================================================================
 " vint: -ProhibitAutocmdWithNoGroup
 
@@ -115,7 +115,7 @@ if IsNvim() || IsVscodeOrCursor()
   Plug 'hrsh7th/cmp-path'
   Plug 'hrsh7th/cmp-cmdline'
   Plug 'saadparwaiz1/cmp_luasnip'
-  Plug 'L3MON4D3/LuaSnip'
+  Plug 'L3MON4D3/LuaSnip', { 'do': 'make install_jsregexp' }            " build jsregexp ( lsp snippet transformations; needs a C compiler )
   Plug 'rafamadriz/friendly-snippets'
 
   " treesitter & lint

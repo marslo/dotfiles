@@ -194,7 +194,8 @@
   "coc.source.dictionary.filetypes": [ "markdown", "text", "gitcommit" ],
   "json.schemaDownload.trustedDomains": {
     "https://www.schemastore.org": true,
-    "https://biomejs.dev": true
+    "https://biomejs.dev": true,
+    "https://raw.githubusercontent.com": true
   }
   // "workspace.ignoredFolders": [ "**/.git/**" ]
 }

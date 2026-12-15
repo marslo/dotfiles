@@ -3,7 +3,7 @@
      FileName : init.lua
        Author : marslo
       Created : 2024-01-11 01:33:04
-   LastChange : 2026-09-02 01:18:20
+   LastChange : 2026-12-14 21:14:06
 =============================================================================
 --]]
 
@@ -32,7 +32,10 @@ vim.api.nvim_create_autocmd('TextYankPost', {
   group = yank_group,
   pattern = '*',
   callback = function()
-    vim.highlight.on_yank({ higroup = 'Search', on_visual = true, timeout = 200 })
+    -- vim.hl.hl_op ( nvim 0.13+ ); fall back to vim.hl.on_yank / vim.highlight.on_yank on older versions
+    local hl      = vim.hl or vim.highlight
+    local on_yank = hl.hl_op or hl.on_yank
+    on_yank({ higroup = 'Search', on_visual = true, timeout = 200 })
   end,
 })
 

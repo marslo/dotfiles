@@ -102,6 +102,9 @@ end
 --------------------------------------------------------------------------------
 -- 2) CopilotChat
 --------------------------------------------------------------------------------
+-- alias deprecated vim.F.if_nil -> vim.nonnil ( plenary.log calls it; removed in nvim 0.15 ); drop once plenary / CopilotChat are updated
+if vim.nonnil then vim.F.if_nil = vim.nonnil end
+
 pcall( function()
   require('CopilotChat').setup({
     debug = true,

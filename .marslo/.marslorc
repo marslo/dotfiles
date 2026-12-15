@@ -4,7 +4,7 @@
 #   FileName : .marslorc
 #     Author : marslo
 #    Created : 2012
-# LastChange : 2026-09-10 23:57:02
+# LastChange : 2026-12-14 17:35:05
 # =============================================================================
 
 # execute configuration only in the interactive shell
@@ -35,6 +35,9 @@ if isOSX; then
 
   test -f /opt/homebrew/bin/brew && HOMEBREW_PREFIX="/opt/homebrew"
   test -f /usr/local/bin/brew    && HOMEBREW_PREFIX="/usr/local"
+
+  # soft open-files limit ( hard limit untouched ): raise to 8192 ( macOS default 256 ); an already-higher limit is kept
+  _nofile="$(ulimit -Sn)"; [[ "${_nofile}" =~ ^[0-9]+$ ]] && (( _nofile < 8192 )) && ulimit -Sn 8192 2>/dev/null || :; unset _nofile
 fi
 
 # /─────────────────────────────────────────────────────────────────────────────
