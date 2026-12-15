@@ -29,7 +29,7 @@ if type -P gradle >/dev/null 2>&1; then
 fi
 
 # groovy
-alias groovydock="groovydoc -classpath /opt/groovy/lib"
+alias groovydoc="groovydoc -classpath /opt/groovy/lib"
 
 # ldapsearch
 # alias ldapsearch="ldapsearch -LLL -x -o ldif-wrap=no -H ldaps://msi-sldap.example.com:636 -b 'dc=example,dc=com' -D user -w password"

@@ -4,7 +4,7 @@
 #     FileName : .completion
 #       Author : marslo
 #      Created : 2025-11-14 20:34:08
-#   LastChange : 2026-10-26 18:40:26
+#   LastChange : 2026-10-26 19:25:18
 #=============================================================================
 
 # /--------------------------------------------------------------
@@ -36,7 +36,8 @@ test -f "${BASH_COMPLETION_USER_DIR}"/typos-msg.bash           && source "${BASH
 type -P commitlint >/dev/null                      && source "${BASH_COMPLETION_USER_DIR}"/commitlint.bash
 type -P pre-commit >/dev/null                      && source "${BASH_COMPLETION_USER_DIR}"/pre-commit.bash
 type -P kubectl    >/dev/null                      && source "${BASH_COMPLETION_USER_DIR}"/kubectl.bash
-type -P npm        >/dev/null                      && source "${BASH_COMPLETION_USER_DIR}"/npm.bash
+# npm.sh ( `npm completion` ) + `-` / `--` flags, sourced via npm-flags.bash
+type -P npm        >/dev/null                      && source "${BASH_COMPLETION_USER_DIR}"/npm-flags.bash
 type -P gh         >/dev/null                      && source "${BASH_COMPLETION_USER_DIR}"/gh.bash
 type -P bat        >/dev/null                      && source "${BASH_COMPLETION_USER_DIR}"/bat.bash
 type -P pipx       >/dev/null                      && source "${BASH_COMPLETION_USER_DIR}"/pipx.bash
@@ -49,7 +50,7 @@ type -P typos      >/dev/null                      && source "${BASH_COMPLETION_
 type -P scc        >/dev/null                      && source "${BASH_COMPLETION_USER_DIR}"/scc.bash
 type -P extractor  >/dev/null                      && source "${BASH_COMPLETION_USER_DIR}"/extractor.bash
 type -P mas        >/dev/null                      && source "${BASH_COMPLETION_USER_DIR}"/mas.bash
-type -P tmux       >/dev/null                      && source "${BASH_COMPLETION_USER_DIR}"/tmux
+type -P tmux       >/dev/null                      && source "${BASH_COMPLETION_USER_DIR}"/tmux.bash
 type -P eza        >/dev/null                      && source "${BASH_COMPLETION_USER_DIR}"/eza.bash
 complete -o bashdefault -o filenames -F _eza la
 type -P ls-stgs.sh >/dev/null                      && source "${BASH_COMPLETION_USER_DIR}"/ls-stgs.bash

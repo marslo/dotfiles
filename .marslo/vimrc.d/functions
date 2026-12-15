@@ -33,13 +33,17 @@ command! GetPlug :call GetPlug()
 
 " * and # for search
 function! VSetSearch()
-  let l:cursor = getpos('.')       " save cursor position
-  let l:temp = @s                  " backup register `s` to temp
+  " save cursor position
+  let l:cursor = getpos('.')
+  " backup register `s` to temp
+  let l:temp = @s
   " gv: virtual mode selection; "s: register name is `s`; y: yank;
   normal! gv"sy
   let @/ = '\V' . substitute( escape(@s, '\/|'), '\n', '\\n', 'g' )
-  let @s = l:temp                  " restore register `s` from temp
-  call setpos('.', l:cursor)       " recover cursor position
+  " restore register `s` from temp
+  let @s = l:temp
+  " recover cursor position
+  call setpos('.', l:cursor)
 endfunction
 xnoremap * :<C-u>call VSetSearch()<CR>/<C-R>=@/<CR><CR>:normal! N<CR>
 xnoremap # :<C-u>call VSetSearch()<CR>?<C-R>=@/<CR><CR>:normal! n<CR>
