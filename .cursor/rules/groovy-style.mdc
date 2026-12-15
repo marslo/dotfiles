@@ -327,3 +327,21 @@ map.collectEntries {[(it.key) : it.value]}            // ❌ no inner space in [
 
 > [!NOTE]
 > Only for a single-literal body; a closure with statements before the literal keeps the normal `{ … }` layout.
+
+## 17. No spread operator — use `collect` / `collectMany`
+
+Never use the spread operator `x*.foo()` / `x*.prop`; write an explicit `collect { … }`. To flatten, use `collectMany { … }`, not `collect { … }.flatten()` ( CodeNarc `UseCollectMany` ).
+
+```groovy
+list.collect { it.subpath }                           // ✅
+list.collect { it.get(key) }                          // ✅
+list.collectMany { it.keySet() }                      // ✅ flatten via collectMany
+
+list*.subpath                                         // ❌ spread property
+list*.get(key)                                        // ❌ spread method call
+list*.keySet().flatten()                              // ❌ spread + flatten
+list.collect { it.keySet() }.flatten()                // ❌ triggers CodeNarc UseCollectMany
+```
+
+> [!NOTE]
+> Ignore the CodeNarc `UnnecessaryCollectCall` info that suggests rewriting `collect` as a spread expression.

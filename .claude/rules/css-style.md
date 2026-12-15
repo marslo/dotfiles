@@ -1,6 +1,6 @@
 # CSS Style
 
-> Mirror of `~/.cursor/rules/css-style.mdc` (Cursor scope `globs: **/*.css`).
+> Mirror of `~/.cursor/rules/css-style.mdc` (Cursor scope `globs: **/*.css`), plus the Claude-only `## Idioms` section at the end.
 > Claude Code loads this globally, not glob-scoped — apply it when writing or editing CSS ( `*.css`, `<style>` blocks ).
 
 ## Single-line rule spacing
@@ -43,3 +43,12 @@ Inner `{ }` are padded the same as the outer pair; sibling inner blocks are sepa
 
 > [!NOTE]
 > When editing an existing file, format only the lines you touch unless asked to reformat the whole file.
+
+## Idioms
+
+Prefer the shorter form in code you write or change, only when it is behavior-equivalent ( check specificity, cascade order, what a shorthand resets ). The `code-review` rule ( § 4 ) and skill `code-review-pitfalls` ( § 7 ) point here; review checks added lines against it under tier C.
+
+- custom properties instead of a repeated value
+- `inset` / `gap` / `aspect-ratio` / `clamp()` instead of hand-computed equivalents
+- `:is()` / `:where()` to collapse a selector list ( specificity differs: `:is()` takes the highest argument, `:where()` is zero )
+- a shorthand instead of several longhands ( it resets every longhand it covers: check nothing set earlier is lost )

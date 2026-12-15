@@ -48,6 +48,7 @@ alwaysApply: true
     - "resolve the conflict" ( merge / rebase / cherry-pick / stash pop ) = edit the conflicted files only: apply my instruction ( e.g. "keep HEAD" ), remove the markers, report what changed. never stage, skip, continue, abort, or reset — print those commands for me. while a rebase / merge / cherry-pick is in progress, read-only git only.
     - never use sandbox / permission escalation ( `required_permissions: all` / `full_network` ) to push a git write through a failure ( gpg signing, hooks, index lock, … ) — a blocked git write is a stop signal: report it, don't bypass it.
     - unsure whether a git command writes → treat it as a write and ask via `AskQuestion` ( exact command shown ); approval is per-command.
+11. Code review — when asked to review code / a diff / a branch / a PR, read and follow `~/.cursor/rules/code-review.mdc` first ( A / B / C tiers, state × time checklist, finding bar; "bugs only" → its § 9 ). Conventions are tier C: last, added / changed lines only.
 
 # 2. Code comments
 
