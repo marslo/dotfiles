@@ -4,7 +4,7 @@
 #     FileName : fzf-preview.sh
 #       Author : marslo
 #      Created : 2026-05-11 22:50:00
-#   LastChange : 2026-09-02 00:15:29
+#   LastChange : 2026-12-14 21:18:23
 #  Description : unified fzf preview command for files and directories
 #                used by: FZF_CTRL_T_OPTS (env.d/fzf), _load_fzf_context() (ffunc.sh)
 #       Syntax : fzf-preview.sh FILENAME[:LINENO][:IGNORED]
@@ -12,9 +12,12 @@
 # environment variables:
 #   - FZF_TOILET=true/false        : whether use `toilet` to preview binary file info
 #   - FZF_TOILET_FONT=<font_name>  : the font name for `toilet` preview, default to `bfraktur`
+#   - FZF_IMGCAT=true/false        : whether use `imgcat` ( iTerm2, outside tmux, non-svg ) for image preview, default to `true`
+#                                    with `--legacy` support: `imgcat --legacy` > `chafa`; without it: `chafa` > `imgcat`
 # example:
 #     export FZF_TOILET=true
 #     export FZF_TOILET_FONT=bfraktur
+#     FZF_IMGCAT=false fzf --preview 'fzf-preview.sh {}'    # compare with chafa
 
 # clear tty
 printf "\e[0m"
@@ -75,6 +78,9 @@ declare GLOW_PATH="$(type -P glow)"
 declare TOILET_PATH="$(type -P toilet)"
 declare LOLCAT_PATH="$(type -P lolcat)"
 declare CHAFA_PATH="$(type -P chafa)"
+declare IMGCAT_PATH="$(type -P imgcat)"
+# imgcat: PATH first, then the iTerm2 shell-integration location ( ~/.iterm2 is not on PATH in every shell )
+test -x "${IMGCAT_PATH}" || IMGCAT_PATH="${HOME}/.iterm2/imgcat"
 declare -a CHAFA_CMD=( "${CHAFA_PATH}" --center on )
 # test "$(uname -s)" = "Darwin" && CHAFA_CMD+=( --format iterm )
 
@@ -88,8 +94,13 @@ function _show_binary() {
 }
 
 # =========================================================================== #
-# image preview: Kitty icat > chafa > imgcat > binary info fallback           #
+# image preview: Kitty icat > imgcat --legacy > chafa > imgcat > binary info  #
 # =========================================================================== #
+# iTerm2 ( or ssh from it ) outside tmux; imgcat output is the iTerm2 inline image protocol, other terminals print garbage
+function _is_iterm2() {
+  test -z "${TMUX}" && { test 'iTerm.app' = "${TERM_PROGRAM}" || test 'iTerm2' = "${LC_TERMINAL}" || test -n "${ITERM_SESSION_ID}"; }
+}
+
 function _show_image() {
   local _file="${1:?file is required}"
 
@@ -100,12 +111,23 @@ function _show_image() {
     dim="${FZF_PREVIEW_COLUMNS}x$(( FZF_PREVIEW_LINES - 1 ))"
   fi
 
+  # imgcat usable here ( iTerm2, outside tmux, non-svg ), and whether it supports --legacy
+  local _imgcat_ok=false _imgcat_legacy=false
+  if ${FZF_IMGCAT:-true} && [[ "${_file,,}" != *.svg ]] && test -x "${IMGCAT_PATH}" && _is_iterm2; then
+    _imgcat_ok=true
+    command grep -qF -- '--legacy' "${IMGCAT_PATH}" 2>/dev/null && _imgcat_legacy=true
+  fi
+
   # kitty icat
   if { [[ ${KITTY_WINDOW_ID} ]] || [[ ${GHOSTTY_RESOURCES_DIR} ]]; } && type -P kitten >/dev/null; then
     kitten icat --clear --transfer-mode=memory --unicode-placeholder --stdin=no --place="${dim}@0x0" "${_file}" | sed '$d' | sed $'$s/$/\e[m/'
 
-  # chafa (terminal image to ANSI/Unicode)
-  elif test -x "${CHAFA_PATH}"; then
+  # imgcat --legacy ( iTerm2 ); the default multipart protocol is cut by fzf ( FilePart / FileEnd chunks are dropped )
+  elif ${_imgcat_legacy}; then
+    "${IMGCAT_PATH}" --legacy -W "${FZF_PREVIEW_COLUMNS}" -H "${FZF_PREVIEW_LINES}" "${_file}"
+
+  # chafa (terminal image to ANSI/Unicode); skipped when the binary cannot start ( e.g. a linked dylib was upgraded away )
+  elif test -x "${CHAFA_PATH}" && { "${CHAFA_PATH}" --version >/dev/null 2>&1; } 2>/dev/null; then
     # sips (macOS)
     if type -P sips >/dev/null; then
       read -r pw ph < <(sips -g pixelWidth -g pixelHeight "${_file}" 2>/dev/null | awk '/pixel/ {printf "%d ", $2}')
@@ -121,10 +143,11 @@ function _show_image() {
       "${CHAFA_CMD[@]}" "${_file}"
     fi
 
-  # imgcat (iTerm2)
-  elif type -P imgcat >/dev/null; then
-    imgcat -W "${FZF_PREVIEW_COLUMNS}" -H "${FZF_PREVIEW_LINES}" "${_file}"
+  # imgcat without --legacy ( older single-sequence script ), behind chafa
+  elif ${_imgcat_ok}; then
+    "${IMGCAT_PATH}" -W "${FZF_PREVIEW_COLUMNS}" -H "${FZF_PREVIEW_LINES}" "${_file}"
   else
+    test -x "${CHAFA_PATH}" && >&2 echo 'chafa cannot start, try: brew reinstall chafa'
     _show_binary "${_file}"
   fi
 }

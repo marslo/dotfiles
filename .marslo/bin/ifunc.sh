@@ -53,7 +53,7 @@ function ipshow() {
 # usage:  $ take a/b/{x..z} → create folders only ( no cd )
 #         $ take a/b/c      → create 'a/b/c' if not exist and enter 'a/b/c'
 function take() {
-  if [[ $# -gt 1 ]]; then
+  if test $# -gt 1; then
     mkdir -p "$@"
   elif test -d "$1"; then
     cd "$1" || return;

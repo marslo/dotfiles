@@ -3,7 +3,7 @@
 "        Author : marslo
 "       Created : 2010-10
 "       Version : 2.0.1
-"    LastChange : 2026-05-15 16:58:36
+"    LastChange : 2026-12-14 21:17:11
 " =============================================================================
 
 " /**************************************************************
@@ -40,5 +40,7 @@ command! -nargs=0 -range FormatJSON execute <line1> . ',' . <line2> . '!jq -M ' 
 " echo highlight
 command! -nargs=0 Hitest            echo map(synstack(line('.'), col('.')), 'synIDattr(v:val, "name")')
 command! -nargs=0 FixSyntax         syntax sync fromstart
+" toggle the coc inlay hints of the current buffer ( python: pyright.inlayHints.* )
+command! -nargs=0 PyInlayToggle     CocCommand document.toggleInlayHint
 
 " vim:tabstop=2:softtabstop=2:shiftwidth=2:expandtab:filetype=vim:

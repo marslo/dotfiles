@@ -4,7 +4,7 @@
 #     FileName : ffunc.sh
 #       Author : marslo
 #      Created : 2023-12-28 12:23:43
-#   LastChange : 2026-11-12 00:06:23
+#   LastChange : 2026-12-14 20:31:09
 #  Description : [f]zf [func]tion
 #=============================================================================
 
@@ -251,6 +251,7 @@ function open() {                          # smart open
 #   - if `bat` without  parameter, then search file via `fzf` and shows via `bat`
 #   - if `bat` with 1   parameter, and `$1` is directory, then search file via `fzf` from `$1` and shows via `bat`
 #   - otherwise respect `bat` options, and shows via `bat`
+#     - `-r|--line-range <N:M>` is set aside before the fd context parses the parameters, and passed to `bat` in every mode
 # shellcheck disable=SC2046,SC2155
 function cat() {                           # smart cat
   local -a CAT=()
@@ -264,6 +265,16 @@ function cat() {                           # smart cat
   # reading from pipe == [[ -p /dev/stdin ]]
   [[ ! -t 0      ]] && { "${CAT[@]}" "$@"; return; }
 
+  # bat options set aside before the fd context parses "$@" ( `-r` is also `_load_fd_context -r <array>` ); extend the case for more
+  local -a BAT_OPT=() FD_ARGS=()
+  while [[ 0 -lt $# ]]; do
+    case "$1" in
+      -r | --line-range ) BAT_OPT+=( "${@:1:2}" ); shift $(( $# > 1 ? 2 : 1 )) ;;
+      *                 ) FD_ARGS+=( "$1" ); shift ;;
+    esac
+  done
+  set -- "${FD_ARGS[@]}"
+
   eval "$( _load_fd_context "$@" )"
   eval "$( _load_fzf_context     )"
 
@@ -271,13 +282,13 @@ function cat() {                           # smart cat
   if [[ 0 -eq $# ]]; then
     local selected=$( fd . "${fdopt[@]}" | fzf --exit-0 "${fzfopt[@]}" )
     # using IFS to handle file name with space
-    [[ -n "${selected}" ]] && echo "${selected}" | xargs -d '\n' "${CAT[@]}"
+    [[ -n "${selected}" ]] && echo "${selected}" | xargs -d '\n' "${CAT[@]}" "${BAT_OPT[@]}"
   elif [[ 1 -eq $# ]] && [[ -d $1 ]]; then
     local -a target=()
     [[ '.' = "${1}" ]] && target=("${1}") || target=('.' "${1}")
-    fd "${target[@]}" "${fdopt[@]}" | fzf --bind="enter:become(${CAT[*]} {+})" "${fzfopt[@]}";
+    fd "${target[@]}" "${fdopt[@]}" | fzf --bind="enter:become(${CAT[*]} ${BAT_OPT[*]} {+})" "${fzfopt[@]}";
   else
-    "${CAT[@]}" "${@:1:$#-1}" "${@: -1}"
+    "${CAT[@]}" "${BAT_OPT[@]}" "${@:1:$#-1}" "${@: -1}"
   fi
 }
 
